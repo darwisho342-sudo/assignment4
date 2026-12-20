@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Task Dashboard</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
+  <main>
     <h1>Task Dashboard</h1>
-
-    <button id="loadTasksBtn">Load Tasks</button>
-    <p id="statusMessage"></p>
-
-    <div id="taskList"></div>
-
-    <script type="module" src="main.js"></script>
+    <button id="loadTasksBtn" type="button">Load Tasks</button>
+    <p id="statusMessage" role="status" aria-live="polite"></p>
+    <div id="taskList" aria-label="Tasks"></div>
+  </main>
+  <script type="module" src="main.js"></script>
 </body>
 </html>
