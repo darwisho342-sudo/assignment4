@@ -19,3 +19,7 @@ Open http://localhost:8000 and select **Load Tasks**. Loading again restores the
 - `taskManager.js` defines `Task` and `TaskManager`.
 - `api.js` returns a Promise that resolves after 1.5 seconds.
 - `main.js` loads and parses the task data, creates task elements and handles actions.
+
+## Challenges
+
+A read-only ID needs both `writable: false` and `configurable: false`. To keep task updates immutable, toggling creates a new task and the manager replaces its array using `map`. Deleting uses `filter` to create a new array. The loading button is disabled while the Promise is pending so repeated clicks do not start overlapping loads.
