@@ -7,7 +7,8 @@ const taskList = document.getElementById("taskList");
 
 const manager = new TaskManager();
 
-loadBtn.addEventListener("click", async () => {
+async function loadTasks() {
+    loadBtn.disabled = true;
     statusMessage.textContent = "Loading tasks...";
 
     try {
@@ -27,8 +28,12 @@ loadBtn.addEventListener("click", async () => {
         statusMessage.textContent = "";
     } catch (error) {
         statusMessage.textContent = "Error loading tasks.";
+    } finally {
+        loadBtn.disabled = false;
     }
-});
+}
+
+loadBtn.addEventListener("click", loadTasks);
 
 function renderTasks() {
     taskList.innerHTML = "";
