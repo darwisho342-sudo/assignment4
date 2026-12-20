@@ -1,72 +1,65 @@
-import { fetchTasks } from "./api.js";
-import { Task, TaskManager } from "./taskManager.js";
+import { fetchTasks } from './api.js';
+import { Task, TaskManager } from './taskManager.js';
 
-const loadBtn = document.getElementById("loadTasksBtn");
-const statusMessage = document.getElementById("statusMessage");
-const taskList = document.getElementById("taskList");
-
+const loadBtn = document.getElementById('loadTasksBtn');
+const statusMessage = document.getElementById('statusMessage');
+const taskList = document.getElementById('taskList');
 const manager = new TaskManager();
 
 async function loadTasks() {
-    loadBtn.disabled = true;
-    statusMessage.textContent = "Loading tasks...";
+  loadBtn.disabled = true;
+  statusMessage.textContent = 'Loading tasks...';
 
-    try {
-        const rawTasks = await fetchTasks();
+  try {
+    const rawTasks = await fetchTasks();
+    const jsonData = JSON.stringify(rawTasks);
+    const parsedTasks = JSON.parse(jsonData);
+    const tasks = parsedTasks.map(task => new Task(task.id, task.title, task.completed));
 
-        // JSON requirement
-        const jsonData = JSON.stringify(rawTasks);
-        const parsedTasks = JSON.parse(jsonData);
-
-        const tasks = parsedTasks.map(
-            t => new Task(t.id, t.title, t.completed)
-        );
-
-        manager.setTasks(tasks);
-        renderTasks();
-
-        statusMessage.textContent = "";
-    } catch (error) {
-        statusMessage.textContent = "Error loading tasks.";
-    } finally {
-        loadBtn.disabled = false;
-    }
+    manager.setTasks(tasks);
+    renderTasks();
+    statusMessage.textContent = '';
+  } catch (error) {
+    statusMessage.textContent = 'Error loading tasks.';
+  } finally {
+    loadBtn.disabled = false;
+  }
 }
 
-loadBtn.addEventListener("click", loadTasks);
+function createActionButton(label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function createTaskElement(task) {
+  const element = document.createElement('div');
+  element.className = 'task';
+  if (task.completed) element.classList.add('completed');
+
+  const title = document.createElement('span');
+  title.textContent = task.title;
+
+  const toggle = createActionButton('Toggle', () => {
+    manager.toggleTask(task.id);
+    renderTasks();
+  });
+  const remove = createActionButton('Delete', () => {
+    manager.removeTask(task.id);
+    renderTasks();
+  });
+
+  element.appendChild(title);
+  element.appendChild(toggle);
+  element.appendChild(remove);
+  return element;
+}
 
 function renderTasks() {
-    taskList.innerHTML = "";
-
-    manager.tasks.forEach(task => {
-        const taskDiv = document.createElement("div");
-        taskDiv.className = "task";
-
-        if (task.completed) {
-            taskDiv.classList.add("completed");
-        }
-
-        const titleSpan = document.createElement("span");
-        titleSpan.textContent = task.title;
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.textContent = "Toggle";
-        toggleBtn.addEventListener("click", () => {
-            manager.toggleTask(task.id);
-            renderTasks();
-        });
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.addEventListener("click", () => {
-            manager.removeTask(task.id);
-            renderTasks();
-        });
-
-        taskDiv.appendChild(titleSpan);
-        taskDiv.appendChild(toggleBtn);
-        taskDiv.appendChild(deleteBtn);
-
-        taskList.appendChild(taskDiv);
-    });
+  taskList.textContent = '';
+  manager.tasks.forEach(task => taskList.appendChild(createTaskElement(task)));
 }
+
+loadBtn.addEventListener('click', loadTasks);
