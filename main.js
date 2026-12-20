@@ -59,6 +59,12 @@ function createTaskElement(task) {
 
 function renderTasks() {
   taskList.textContent = '';
+  if (manager.tasks.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.textContent = 'No tasks to display.';
+    taskList.appendChild(emptyMessage);
+    return;
+  }
   manager.tasks.forEach(task => taskList.appendChild(createTaskElement(task)));
 }
 
